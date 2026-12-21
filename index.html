@@ -113,13 +113,14 @@ li{margin:0 0 8px}
 <a href="https://github.com/barakyac/personal_job_hunter" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; background: #F6F5F1; color: #16181D; border-radius: 8px; text-decoration: none; font-weight: 600">View on GitHub</a>
 <a href="https://drive.google.com/file/d/1b45BVRA1FB0cNQKXMkI1Xdeo4-g7tg2P/view" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1.5px solid #F6F5F1; color: #F6F5F1; border-radius: 8px; text-decoration: none; font-weight: 600">Watch demo</a>
 </div>
+<a href="job-hunter.html" style="display: inline-block; margin-top: 16px; color: #9DB4E0; font-weight: 600">Read the case study →</a>
 </div>
 <ul style="flex: 1 1 320px; color: #D4D2CB">
 <li>Over 300 unique cloners on GitHub.</li>
 <li>Made the local model usable daily: short calls dropped from about 9 seconds to 0.2.</li>
 <li>Read-only Gmail connection flags rejections automatically.</li>
 <li>Unit tests, LLM evals and CI that builds a Docker image.</li>
-<li>Presented at BuildGuild, an AI engineering community, in November 2026.</li>
+<li>Presented to 32 people at BuildGuild, an AI engineering community, in November 2026.</li>
 </ul>
 </div>
 </section>
@@ -245,13 +246,14 @@ li{margin:0 0 8px}
 <a href="https://github.com/barakyac/personal_job_hunter" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; background: #F6F5F1; color: #16181D; border-radius: 8px; text-decoration: none; font-weight: 600">לקוד ב-GitHub</a>
 <a href="https://drive.google.com/file/d/1b45BVRA1FB0cNQKXMkI1Xdeo4-g7tg2P/view" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1.5px solid #F6F5F1; color: #F6F5F1; border-radius: 8px; text-decoration: none; font-weight: 600">לסרטון הדגמה</a>
 </div>
+<a href="job-hunter.html" style="display: inline-block; margin-top: 16px; color: #9DB4E0; font-weight: 600">לתיאור המלא של הפרויקט (באנגלית) ←</a>
 </div>
 <ul style="flex: 1 1 320px; color: #D4D2CB">
 <li>מעל 300 <bdi>unique cloners</bdi> ב-GitHub.</li>
 <li>האצתי את המודל המקומי לשימוש יומיומי: קריאות קצרות ירדו מכ-9 שניות ל-0.2.</li>
 <li>חיבור קריאה-בלבד ל-Gmail שמזהה דחיות אוטומטית.</li>
 <li>בדיקות יחידה, LLM evals ו-CI שבונה Docker image.</li>
-<li>הצגתי את הפרויקט ב-BuildGuild, קהילת הנדסת AI, בנובמבר 2026.</li>
+<li>הצגתי את הפרויקט מול 32 אנשים ב-BuildGuild, קהילת הנדסת AI, בנובמבר 2026.</li>
 </ul>
 </div>
 </section>
@@ -292,7 +294,7 @@ function setLang(l){
   document.documentElement.dir = l==='he' ? 'rtl' : 'ltr';
   try{ localStorage.setItem('lang', l); }catch(e){}
 }
-try{ var saved = localStorage.getItem('lang'); if(saved==='he') setLang('he'); }catch(e){}
+try{ if(localStorage.getItem('lang')==='he') setLang('he'); }catch(e){}
 </script>
 </body>
 </html>

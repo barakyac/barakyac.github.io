@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Hunter Dashboard — case study · Barak Yacouel</title>
+<meta name="description" content="How I built a self-hosted, LLM-powered job-search tracker: architecture, local-model performance and testing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#1E3A6E}a:hover{color:#0F2448}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif}
+ul{margin:0;padding-left:20px}
+li{margin:0 0 8px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.9em;background:#ECEAE3;padding:1px 6px;border-radius:4px}
+</style>
+<style>[hidden]{display:none!important} html{scroll-behavior:smooth}</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #16181D; background: #F6F5F1; line-height: 1.6; font-size: 16px">
+
+<header style="max-width: 1080px; margin: 0 auto; padding: 24px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<a href="./" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: #16181D; font-weight: 600">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
+Barak Yacouel
+</a>
+<nav aria-label="Links" style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px; font-weight: 500">
+<a href="https://github.com/barakyac/personal_job_hunter" style="text-decoration: none; color: #3B4150">GitHub</a>
+<a href="https://drive.google.com/file/d/1b45BVRA1FB0cNQKXMkI1Xdeo4-g7tg2P/view" style="text-decoration: none; color: #3B4150">Demo video</a>
+</nav>
+</header>
+
+<section style="max-width: 1080px; margin: 0 auto; padding: 56px 24px 72px; display: flex; flex-direction: column; gap: 24px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1E3A6E">Case study · Python · Streamlit · LLMs</p>
+<h1 style="margin: 0; font-size: clamp(40px, 6vw, 72px); line-height: 1.05; font-weight: 700; letter-spacing: -0.02em">Job Hunter Dashboard</h1>
+<p style="margin: 0; max-width: 720px; font-size: 20px; color: #3B4150">A self-hosted job-search tracker I use every day. It reads job postings and Gmail alerts, scores each role against my resume and interview stories, and tracks every application from first call to offer.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px">
+<a href="https://github.com/barakyac/personal_job_hunter" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: #1E3A6E; color: #FFFFFF; border-radius: 8px; text-decoration: none; font-weight: 600">View the code</a>
+<a href="https://drive.google.com/file/d/1b45BVRA1FB0cNQKXMkI1Xdeo4-g7tg2P/view" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1.5px solid #16181D; color: #16181D; border-radius: 8px; text-decoration: none; font-weight: 600">Watch the demo</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 32px; border-top: 1px solid #D9D6CC; padding-top: 32px">
+<div><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; color: #1E3A6E">Over 300</p><p style="margin: 0; color: #4A5060; font-size: 15px">unique cloners on GitHub</p></div>
+<div><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; color: #1E3A6E">9s → 0.2s</p><p style="margin: 0; color: #4A5060; font-size: 15px">short local-model calls</p></div>
+<div><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; color: #1E3A6E">3</p><p style="margin: 0; color: #4A5060; font-size: 15px">LLM providers: Claude, OpenAI, Ollama</p></div>
+<div><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; color: #1E3A6E">Nov 2026</p><p style="margin: 0; color: #4A5060; font-size: 15px">presented at BuildGuild to 32 people</p></div>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border-top: 1px solid #E4E1D8; border-bottom: 1px solid #E4E1D8">
+<div style="max-width: 1080px; margin: 0 auto; padding: 80px 24px; display: flex; flex-wrap: wrap; gap: 32px 64px">
+<div style="flex: 1 1 260px; max-width: 320px">
+<h2 style="margin: 0; font-size: 32px; letter-spacing: -0.01em">The problem</h2>
+</div>
+<div style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px; color: #3B4150; font-size: 18px">
+<p style="margin: 0">A job search is spread across job boards, alert emails, company career pages and an inbox full of replies. Keeping track of which roles fit, where I applied and who answered meant checking all of them, every day.</p>
+<p style="margin: 0">I wanted one place that collects new roles, tells me how well each one fits before I spend time on it, and notices replies for me.</p>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1080px; margin: 0 auto; padding: 80px 24px; display: flex; flex-direction: column; gap: 40px">
+<h2 style="margin: 0; font-size: 32px; letter-spacing: -0.01em">What it does</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border: 1px solid #E4E1D8; border-radius: 12px; padding: 24px">
+<h3 style="margin: 0 0 8px; font-size: 19px">Applications</h3>
+<p style="margin: 0; color: #3B4150">Tracks each role through Applied, First Call, Home Test, Interview and Reference Check, on a Kanban board or a table, with final outcomes kept apart.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E4E1D8; border-radius: 12px; padding: 24px">
+<h3 style="margin: 0 0 8px; font-size: 19px">Matching jobs</h3>
+<p style="margin: 0; color: #3B4150">Pulls new roles from LinkedIn and Glassdoor alert emails and a Google Jobs search, then scores and filters them by fit.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E4E1D8; border-radius: 12px; padding: 24px">
+<h3 style="margin: 0 0 8px; font-size: 19px">Fit scoring</h3>
+<p style="margin: 0; color: #3B4150">Scores saved jobs and active applications against my resume and private STAR interview stories, one at a time or in batches.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E4E1D8; border-radius: 12px; padding: 24px">
+<h3 style="margin: 0 0 8px; font-size: 19px">Mail inbox</h3>
+<p style="margin: 0; color: #3B4150">A read-only Gmail scan that flags likely rejections from companies I applied to and surfaces new job alerts.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E4E1D8; border-radius: 12px; padding: 24px">
+<h3 style="margin: 0 0 8px; font-size: 19px">Assistant</h3>
+<p style="margin: 0; color: #3B4150">A chat panel on every page that answers job-search, resume and interview-prep questions using my resume and tracked roles as context.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E4E1D8; border-radius: 12px; padding: 24px">
+<h3 style="margin: 0 0 8px; font-size: 19px">Save from a link</h3>
+<p style="margin: 0; color: #3B4150">Paste a job posting link and say "save this" or "I applied to this": it extracts company, title and description and adds the entry.</p>
+</div>
+</div>
+</section>
+
+<section style="background: #16181D; color: #F6F5F1">
+<div style="max-width: 1080px; margin: 0 auto; padding: 80px 24px; display: flex; flex-direction: column; gap: 40px">
+<h2 style="margin: 0; font-size: 32px; letter-spacing: -0.01em; color: #FFFFFF">How it's built</h2>
+<div role="img" aria-label="Architecture: Gmail alerts, Google Jobs and job posting links flow into a Streamlit app, which stores data in JSON files and calls Claude, OpenAI or a local Ollama model for fit scoring and the assistant." style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 16px">
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9DB4E0">Inputs</p>
+<div style="border: 1px solid #3A3F4B; border-radius: 10px; padding: 12px 16px">Gmail job alerts<br><span style="font-size: 14px; color: #B8B6AF">read-only Google OAuth</span></div>
+<div style="border: 1px solid #3A3F4B; border-radius: 10px; padding: 12px 16px">Google Jobs search</div>
+<div style="border: 1px solid #3A3F4B; border-radius: 10px; padding: 12px 16px">Job posting links</div>
+</div>
+<div style="flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 0 4px; color: #9DB4E0">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path></svg>
+</div>
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9DB4E0">App</p>
+<div style="flex: 1; background: #F6F5F1; color: #16181D; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: center; gap: 4px">
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Streamlit app</p>
+<p style="margin: 0; font-size: 14px; color: #3B4150">Applications, matching jobs, inbox, profile, assistant</p>
+</div>
+<div style="border: 1px solid #3A3F4B; border-radius: 10px; padding: 12px 16px">JSON files on disk<br><span style="font-size: 14px; color: #B8B6AF">no database</span></div>
+</div>
+<div style="flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 0 4px; color: #9DB4E0">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path></svg>
+</div>
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9DB4E0">LLM layer</p>
+<div style="border: 1px solid #3A3F4B; border-radius: 10px; padding: 12px 16px">Ollama<br><span style="font-size: 14px; color: #B8B6AF">local model</span></div>
+<div style="border: 1px solid #3A3F4B; border-radius: 10px; padding: 12px 16px">Claude</div>
+<div style="border: 1px solid #3A3F4B; border-radius: 10px; padding: 12px 16px">OpenAI</div>
+</div>
+</div>
+<p style="margin: 0; max-width: 760px; color: #D4D2CB">Data lives in plain JSON files, which keeps a single-user tool simple to run and to back up. The same features run on a local Ollama model or on Claude or OpenAI through an API key, so I can pick between privacy, cost and quality.</p>
+</div>
+</section>
+
+<section style="max-width: 1080px; margin: 0 auto; padding: 80px 24px; display: flex; flex-direction: column; gap: 40px">
+<h2 style="margin: 0; font-size: 32px; letter-spacing: -0.01em">Engineering highlights</h2>
+
+<article style="display: flex; flex-wrap: wrap; gap: 16px 64px; border-top: 1px solid #D9D6CC; padding-top: 32px">
+<div style="flex: 1 1 260px; max-width: 320px">
+<h3 style="margin: 0; font-size: 22px">Making the local model fast enough</h3>
+</div>
+<div style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 12px; color: #3B4150">
+<p style="margin: 0">Running locally kept my resume and interview stories on my own machine, but short calls took about 9 seconds and fit-scoring requests timed out.</p>
+<p style="margin: 0">Two changes fixed it: turning off the model's reasoning step for these calls, and keeping the model loaded in memory between requests. Short calls dropped to about <b style="color: #16181D">0.2 seconds</b> and the timeouts stopped, which made the local model usable every day.</p>
+</div>
+</article>
+
+<article style="display: flex; flex-wrap: wrap; gap: 16px 64px; border-top: 1px solid #D9D6CC; padding-top: 32px">
+<div style="flex: 1 1 260px; max-width: 320px">
+<h3 style="margin: 0; font-size: 22px">Read-only by design</h3>
+</div>
+<div style="flex: 999 1 480px; min-width: 0; color: #3B4150">
+<p style="margin: 0">Gmail access goes through a read-only Google OAuth connection. The app can spot rejections and job alerts, but it can never send, delete or change mail.</p>
+</div>
+</article>
+
+<article style="display: flex; flex-wrap: wrap; gap: 16px 64px; border-top: 1px solid #D9D6CC; padding-top: 32px">
+<div style="flex: 1 1 260px; max-width: 320px">
+<h3 style="margin: 0; font-size: 22px">Tested like production code</h3>
+</div>
+<div style="flex: 999 1 480px; min-width: 0; color: #3B4150">
+<ul>
+<li>CI on every push: lint, type checks, a dependency and security audit, and a test suite with a coverage gate.</li>
+<li>LLM evals alongside the unit tests, to check model output and not just code paths.</li>
+<li>A separate, manually approved workflow builds and publishes a Docker image once CI passes on <code>main</code>.</li>
+</ul>
+</div>
+</article>
+</section>
+
+<section style="background: #FFFFFF; border-top: 1px solid #E4E1D8">
+<div style="max-width: 1080px; margin: 0 auto; padding: 72px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 32px; letter-spacing: -0.01em">Want to see more?</h2>
+<p style="margin: 0; max-width: 620px; font-size: 18px; color: #3B4150">The code is open on GitHub, and I'm happy to walk through it in more depth.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="https://github.com/barakyac/personal_job_hunter" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: #1E3A6E; color: #FFFFFF; border-radius: 8px; text-decoration: none; font-weight: 600">View on GitHub</a>
+<a href="mailto:barak.yacouel@gmail.com" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1.5px solid #16181D; color: #16181D; border-radius: 8px; text-decoration: none; font-weight: 600">Email me</a>
+<a href="./" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; color: #16181D; text-decoration: none; font-weight: 600">Back to main page</a>
+</div>
+<p style="margin: 40px 0 0; font-size: 14px; color: #4A5060">© 2026 Barak Yacouel</p>
+</div>
+</section>
+
+</div>
+
+</body>
+</html>
