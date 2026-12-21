@@ -133,7 +133,7 @@ Barak Yacouel
 </div>
 <div style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 12px; color: #3B4150">
 <p style="margin: 0">Running locally kept my resume and interview stories on my own machine, but short calls took about 9 seconds and fit-scoring requests timed out.</p>
-<p style="margin: 0">Two changes fixed it: turning off the model's reasoning step for these calls, and keeping the model loaded in memory between requests. Short calls dropped to about <b style="color: #16181D">0.2 seconds</b> and the timeouts stopped, which made the local model usable every day.</p>
+<p style="margin: 0">Turning off the model's reasoning step for these calls dropped them to about <b style="color: #16181D">0.2 seconds</b>. Keeping the model loaded in memory between requests avoided the reload delay that was causing the timeouts. Together, that made the local model usable every day.</p>
 </div>
 </article>
 
